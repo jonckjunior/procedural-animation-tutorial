@@ -78,7 +78,6 @@ function update_verlet_system()
             end
         end
     end
-    border_collision_verlet()
 end
 
 function solve_constraints(c)
@@ -89,6 +88,8 @@ function solve_constraints(c)
         c.p1.y = c.y
     elseif c.type == "angle" then
         resolve_angle(c.p1, c.p2, c.p3, c.min_angle, c.max_angle)
+    elseif c.type == "bend" then
+        resolve_bend(c.p1, c.p2, c.p3, c.side)
     else
         assert(false, c.type .. " is not a constraint type")
     end
@@ -104,13 +105,12 @@ function update_verlet(p)
     p.py = p.y
 
     -- calculate new position
-    p.x += vx * 0.95 + p.ax
-    p.y += vy * 0.95 + p.ay
+    p.x += vx * 0.5 + p.ax
+    p.y += vy * 0.5 + p.ay
 
     -- reset acceleration
     p.ax = 0
     p.ay = 0
-    -- to simulate gravity
 end
 
 function resolve_distance(p1, p2, target_dist)
@@ -145,32 +145,6 @@ function resolve_distance(p1, p2, target_dist)
         p1.y += off_y
         p2.x -= off_x
         p2.y -= off_y
-    end
-end
-
-function border_collision_verlet()
-    local restitution = 0.6
-    for o in all(verlet_objects) do
-        for p in all(o.particles) do
-            if p.y + radius > 126 then
-                -- compute implicit velocity BEFORE correction
-                local vy = p.y - p.py
-                -- correct position
-                p.y = 126 - radius
-                -- reflect velocity
-                p.py = p.y + vy * restitution
-            end
-
-            if p.x > 127 - radius then
-                local vx = p.x - p.px
-                p.x = 127 - radius
-                p.px = p.x + vx * restitution
-            elseif p.x - radius < 1 then
-                local vx = p.x - p.px
-                p.x = radius + 1
-                p.px = p.x + vx * restitution
-            end
-        end
     end
 end
 
@@ -212,4 +186,24 @@ function resolve_angle(p1, p2, p3, min_angle, max_angle)
     local b_len = sqrt((p3.x - p2.x) ^ 2 + (p3.y - p2.y) ^ 2)
     p3.x = p2.x + cos(b1 + angle_correction) * b_len
     p3.y = p2.y + sin(b1 + angle_correction) * b_len
+end
+
+function resolve_bend(hip, knee, foot, side)
+    -- line from hip to foot
+    local dx = foot.x - hip.x
+    local dy = foot.y - hip.y
+    local dist = sqrt(dx * dx + dy * dy)
+    if dist < eps then return end
+
+    -- unit vector perpendicular to that line
+    local nx = -dy / dist
+    local ny = dx / dist
+
+    -- how far the knee is from the line, and on which side
+    local off = (knee.x - hip.x) * nx + (knee.y - hip.y) * ny
+    if off * side >= 0 then return end
+
+    -- wrong side: mirror the knee across the line
+    knee.x -= 2 * off * nx
+    knee.y -= 2 * off * ny
 end

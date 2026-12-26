@@ -19,24 +19,38 @@ A tutorial exploring procedural animation using Verlet integration for stable, n
 
 ## Constraints
 
-The tutorial covers three core constraint types:
+The tutorial covers four constraint types:
 
 1. **Distance**: Keeps two points at a fixed distance (rope, sticks)
 2. **Pin**: Locks a point to a specific position
 3. **Angular**: Limits rotation between three consecutive points (prevents self-crossing)
+4. **Bend**: Keeps a knee on the correct side of its leg
 
 ## Tutorial Modules
+
+Part 1:
 
 - **tutorial_point**: Basic single-point Verlet simulation
 - **tutorial_rope**: Distance constraints chained together
 - **tutorial_spine**: Fixed head point with angular constraints
 - **tutorial_stick**: Two-point rigid constraint with collisions
 
+Part 2:
+
+- **tutorial_leg**: A leg with its foot planted on the ground
+- **tutorial_step**: The same leg, now taking steps to follow the body
+- **tutorial_body**: The head and abdomen of the spider
+- **tutorial_spider**: The final spider, with eight legs taking turns
+
+The files in the root folder are the same as the ones in `tutorial_spider`.
+
 Each module includes a `verlet.lua` library with core physics functions and a `.p8` PICO-8 cartridge demonstrating the concept.
 
 ## Files
 
 - `verlet.lua`: Core Verlet integration and constraint resolution
+- `leg.lua`: Creating, drawing and stepping a leg (part 2)
+- `spider.lua`: The body, the legs and the controls of the spider (part 2)
 - `euler.lua`: Reference Euler integration implementation (in point/stick tutorials)
 
 
