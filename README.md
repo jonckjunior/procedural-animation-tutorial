@@ -54,4 +54,6 @@ Each module includes a `verlet.lua` library with core physics functions and a `.
 - `euler.lua`: Reference Euler integration implementation (in point/stick tutorials)
 
 
-Link to tutorial: https://www.lexaloffle.com/bbs/?tid=154658
+Link to part 1: https://www.lexaloffle.com/bbs/?tid=154658
+
+Link to part 2: https://www.lexaloffle.com/bbs/?tid=161280
